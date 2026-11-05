@@ -1,0 +1,13 @@
+# Build context is the repository root (shared by client/Dockerfile and server/Dockerfile)
+.git
+.gitignore
+**/node_modules
+**/.env
+**/.env.*
+!**/.env.example
+client/dist
+server/dist
+**/*.log
+**/.DS_Store
+README.md
+docker-compose*.yml
