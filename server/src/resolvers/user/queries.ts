@@ -152,13 +152,12 @@ class userQueries {
       throw new Error(e.message);
     }
   }
-  @Query(() => String)
+  @Query(() => String, {
+    description:
+      "Exchange a refresh token for a new access token. Fails with UNAUTHENTICATED if the token is invalid or the account no longer exists.",
+  })
   async refreshToken(@Arg("refreshToken") refreshToken: string) {
-    try {
-      return getNewAccessToken(refreshToken);
-    } catch (e: any) {
-      throw new Error(e.message);
-    }
+    return getNewAccessToken(refreshToken);
   }
   // get values to fit it in inputs
   @Query((type) => [String])

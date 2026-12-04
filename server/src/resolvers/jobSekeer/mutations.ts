@@ -68,7 +68,7 @@ class JobSekeerMutations {
         success: true,
         message: "you have add new request successfuly",
       };
-    } catch (e) {
+    } catch (e: any) {
       throw new Error(e.message);
     }
   }
@@ -105,7 +105,7 @@ class JobSekeerMutations {
         success: true,
         message: "you have add new request successfuly",
       };
-    } catch (e) {
+    } catch (e: any) {
       throw new Error(e.message);
     }
   }
@@ -168,7 +168,7 @@ class JobSekeerMutations {
         success: true,
         message: "delete message successfuly",
       };
-    } catch (e) {
+    } catch (e: any) {
       throw new Error(e.message);
     }
   }

@@ -1,14 +1,8 @@
 import { useMemo, useState } from "react";
 import { useForm, useLogAuth } from "../lib/hooks";
 import { REGESTER } from "../graphql/mutations";
-import Typography from "@material-ui/core/Typography";
-import Stepper from "@material-ui/core/Stepper";
-import Step from "@material-ui/core/Step";
-import StepLabel from "@material-ui/core/StepLabel";
-import Grid from "@material-ui/core/Grid";
-import Paper from "@material-ui/core/Paper";
-import { makeStyles, withStyles } from "@material-ui/core";
-import StepConnector from "@material-ui/core/StepConnector";
+import { Card } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 import ColorlibStepIcon from "../components/regesterComponents/ColorlibStepIcon";
 import UserForm from "../components/regesterComponents/UserForm";
 import LocationField from "../components/regesterComponents/LocationField";
@@ -17,42 +11,8 @@ import EmployerFiled from "../components/regesterComponents/EmployerFiled";
 import JobSekeerFiled from "../components/regesterComponents/JobSekeerFiled";
 import UserTypeField from "../components/regesterComponents/UserTypeField";
 
-const ColorlibConnector = withStyles({
-  alternativeLabel: {
-    top: 22,
-  },
-  active: {
-    "& $line": {
-      backgroundImage:
-        "linear-gradient( 95deg,rgb(242,113,33) 0%,rgb(233,64,87) 50%,rgb(138,35,135) 100%)",
-    },
-  },
-  completed: {
-    "& $line": {
-      backgroundImage:
-        "linear-gradient( 95deg,rgb(242,113,33) 0%,rgb(233,64,87) 50%,rgb(138,35,135) 100%)",
-    },
-  },
-  line: {
-    height: 3,
-    border: 0,
-    backgroundColor: "#eaeaf0",
-    borderRadius: 1,
-  },
-})(StepConnector);
-
-const useStyle = makeStyles(() => ({
-  root: {
-    margin: "5rem 0",
-    padding: "1rem",
-  },
-}));
-
-const Title = withStyles(() => ({
-  root: {
-    textAlign: "center",
-  },
-}))(Typography);
+const colorlibGradient =
+  "bg-[linear-gradient(95deg,rgb(242,113,33)_0%,rgb(233,64,87)_50%,rgb(138,35,135)_100%)]";
 
 function getSteps() {
   return ["Location Filed", "useType ", "About User", "Create a user"];
@@ -78,7 +38,6 @@ const initialState = {
 };
 
 function Regester() {
-  const classes = useStyle();
   const getInitialState = useMemo(() => initialState, []);
   const [userData, setUserData, setState] = useForm(getInitialState);
   const [activeStep, setActiveStep] = useState(0);
@@ -92,24 +51,50 @@ function Regester() {
     setActiveStep((prevActiveStep) => prevActiveStep - 1);
   };
   return (
-    <Grid item xs={12} sm={8} style={{ margin: "auto" }}>
-      <Paper className={classes.root} variant="outlined">
-        <Title variant="h5" color="primary">
-          Regester Page
-        </Title>
-        <Stepper
-          activeStep={activeStep}
-          connector={<ColorlibConnector />}
-          alternativeLabel
-        >
-          {steps.map((label) => (
-            <Step key={label}>
-              <StepLabel StepIconComponent={ColorlibStepIcon}>
-                {label}
-              </StepLabel>
-            </Step>
-          ))}
-        </Stepper>
+    <div className="mx-auto w-full max-w-3xl">
+      <Card className="my-14 block rounded-2xl p-6 shadow-md sm:p-8">
+        <h5 className="text-center font-sans text-2xl font-bold tracking-tight text-foreground">
+          Create your account
+        </h5>
+        <p className="mt-1 text-center text-sm text-muted-foreground">
+          A few quick steps and you are in
+        </p>
+        {/* stepper (alternative label layout) */}
+        <div className="flex items-start p-6">
+          {steps.map((label, index) => {
+            const active = index === activeStep;
+            const completed = index < activeStep;
+            return (
+              <div key={label} className="relative flex-1 px-2">
+                {index !== 0 && (
+                  <div className="absolute top-[22px] right-[calc(50%+20px)] left-[calc(-50%+20px)]">
+                    <span
+                      className={cn(
+                        "block h-[3px] rounded-[1px] border-0 bg-[#eaeaf0]",
+                        (active || completed) && colorlibGradient
+                      )}
+                    />
+                  </div>
+                )}
+                <div className="flex flex-col items-center">
+                  <ColorlibStepIcon
+                    icon={index + 1}
+                    active={active}
+                    completed={completed}
+                  />
+                  <span
+                    className={cn(
+                      "mt-4 text-center font-sans text-sm font-normal text-muted-foreground",
+                      (active || completed) && "font-medium text-foreground"
+                    )}
+                  >
+                    {label}
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
         <br />
         {activeStep === 0 && (
           <LocationField
@@ -162,8 +147,8 @@ function Regester() {
             submit={submit}
           />
         )}
-      </Paper>
-    </Grid>
+      </Card>
+    </div>
   );
 }
 

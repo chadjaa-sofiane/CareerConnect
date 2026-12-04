@@ -1,47 +1,22 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import Typography from "@material-ui/core/Typography";
-import Grid from "@material-ui/core/Grid";
-import Paper from "@material-ui/core/Paper";
-import TextField from "@material-ui/core/TextField";
+import { useReactiveVar } from "@apollo/client";
+import { sessionNotice } from "../cache";
 import { useForm, useLogAuth } from "../lib/hooks";
-import { Button, makeStyles, withStyles } from "@material-ui/core";
 import { LOG_IN } from "../graphql/mutations";
-
-const Title = withStyles(() => ({
-  root: {
-    textAlign: "center",
-  },
-}))(Typography);
-
-const useStyle = makeStyles((theme) => ({
-  root: {
-    marginTop: "5em",
-    padding:"1em"
-  },
-  loginFiledsContainer: {
-    display: "flex",
-    justifyContent: "center",
-    flexDirection: "column",
-    margin: "1em auto",
-  },
-  textField: {
-    width: "100%",
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  button: {
-    float: "right",
-  },
-  Link:{
-    color:theme.palette.primary.light,
-    fontWeight:"600"
-  }
-}));
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 function Login() {
-  const classes = useStyle();
   const [states, handlechange] = useForm({
     provider: "regular",
     email: "",
@@ -49,71 +24,90 @@ function Login() {
   });
   const [errors, setErrors] = useState({});
   const { submit, loading } = useLogAuth(LOG_IN, states, setErrors);
+  const notice = useReactiveVar(sessionNotice);
+
+  const emailError =
+    errors?.email?.isEmail || (typeof errors?.email === "string" && errors.email);
+  const passwordError =
+    errors?.password?.isLength ||
+    (typeof errors?.password === "string" && errors.password);
+
   return (
-    <>
-      <Grid item xs={12} sm={6} style={{ margin: "auto" }}>
-        <Paper square className={classes.root} variant="outlined" elevation={7}>
-          <Title variant="h5" color="primary">
-            Log In Page
-          </Title>
-          <form className={classes.loginFiledsContainer}>
-            <label className={classes.textField}>
-              <Typography style={{ width: "7rem" }}>email :</Typography>
-              <TextField
-                variant="outlined"
-                fullWidth
+    <div className="flex min-h-[calc(100vh-2rem)] items-center justify-center py-10">
+      <Card className="w-full max-w-md shadow-md">
+        <CardHeader className="text-center">
+          <Link to="/" className="mx-auto mb-2 flex items-center gap-2.5">
+            <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-base font-bold text-primary-foreground">
+              C
+            </span>
+            <span className="text-lg font-bold tracking-tight">
+              Career<span className="text-primary">Connect</span>
+            </span>
+          </Link>
+          <CardTitle className="text-2xl">Welcome back</CardTitle>
+          <CardDescription>Log in to your account to continue</CardDescription>
+        </CardHeader>
+
+        <CardContent>
+          {notice && (
+            <p
+              role="status"
+              className="mb-5 rounded-lg border border-orange-200 bg-orange-50 px-3.5 py-2.5 text-sm text-orange-800"
+            >
+              {notice}
+            </p>
+          )}
+          <form className="flex flex-col gap-5" onSubmit={submit}>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
                 name="email"
+                type="email"
+                autoComplete="email"
                 value={states.email}
                 onChange={handlechange}
-                placeholder="enter your email"
-                helperText={
-                  <Typography component="span" color="error">
-                    {errors?.email?.isEmail && errors?.email?.isEmail}
-                    {typeof errors?.email === "string" && errors?.email}
-                  </Typography>
-                }
-                error={errors?.email ? true : false}
+                placeholder="you@example.com"
+                aria-invalid={errors?.email ? true : false}
               />
-            </label>
-            <br /> <br />
-            <label className={classes.textField}>
-              <Typography style={{ width: "7rem" }}>password :</Typography>
-              <TextField
-                variant="outlined"
-                fullWidth
-                type="password"
+              {emailError && (
+                <p className="text-xs text-destructive">{emailError}</p>
+              )}
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="password">Password</Label>
+              <Input
+                id="password"
                 name="password"
+                type="password"
+                autoComplete="current-password"
                 value={states.password}
                 onChange={handlechange}
-                placeholder="enter your email"
-                helperText={
-                  <Typography component="span" color="error">
-                    {errors?.password && errors?.password.isLength}
-                    {typeof errors?.password === "string" && errors?.password}
-                  </Typography>
-                }
-                error={errors?.password ? true : false}
+                placeholder="enter your password"
+                aria-invalid={errors?.password ? true : false}
               />
-            </label>
+              {passwordError && (
+                <p className="text-xs text-destructive">{passwordError}</p>
+              )}
+            </div>
+
+            <Button type="submit" className="mt-1 w-full" size="lg" disabled={loading}>
+              {loading ? "Logging in..." : "Log in"}
+            </Button>
           </form>
-          <Button
-            variant="outlined"
-            color="primary"
-            disabled={loading}
-            style={{ float: "right" }}
-            onClick={submit}
-          >
-            log in
-          </Button>
-          <br />
-          <br />
-          <br />
-          <Typography variant="h7" color="textPrimary">
-            if you don't have an account,<Link className={classes.Link} to="/regester"> sign up here!! </Link>
-          </Typography>
-        </Paper>
-      </Grid>
-    </>
+        </CardContent>
+
+        <CardFooter className="justify-center border-t [.border-t]:pt-5">
+          <p className="text-sm text-muted-foreground">
+            Don't have an account?{" "}
+            <Link className="font-semibold text-primary hover:underline" to="/regester">
+              Sign up here
+            </Link>
+          </p>
+        </CardFooter>
+      </Card>
+    </div>
   );
 }
 

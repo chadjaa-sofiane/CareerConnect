@@ -1,31 +1,19 @@
-import TextField from "@material-ui/core/TextField";
-import Typography from "@material-ui/core/Typography";
-import RadioGroup from "@material-ui/core/RadioGroup";
-import FormControl from "@material-ui/core/FormControl";
-import FormControlLabel from "@material-ui/core/FormControlLabel";
-import FormLabel from "@material-ui/core/FormLabel";
-import Checkbox from "@material-ui/core/Checkbox";
-import Radio from "@material-ui/core/Radio";
-import Button from "@material-ui/core/Button";
-import { makeStyles } from "@material-ui/core";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
-const useStyle = makeStyles(() => ({
-  userFiledsContainer: {
-    display: "flex",
-    justifyContent: "center",
-    flexDirection: "column",
-    padding: "2rem",
-  },
-  textField: {
-    width: "100%",
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  button: {
-    float: "right",
-  },
-}));
+const fieldRow = "flex w-full items-center justify-between gap-0";
+const body1 = "font-sans text-base font-normal leading-normal";
+const h6 = "font-sans text-base font-semibold leading-normal";
+const inputClass = "h-11 px-3.5 font-sans text-sm font-normal md:text-sm";
+const helperClass = "mx-3.5 mt-[3px] font-sans text-xs leading-[1.66] text-destructive";
+// Material UI Radio / Checkbox default color is the theme's secondary (deepOrange)
+const secondaryRadio =
+  "text-secondary data-[state=checked]:border-secondary [&_svg]:fill-secondary";
+const secondaryCheckbox =
+  "data-[state=checked]:border-secondary data-[state=checked]:bg-secondary";
 
 const UserForm = ({
   states,
@@ -36,202 +24,188 @@ const UserForm = ({
   submit,
   loading,
 }) => {
-  const classes = useStyle();
   return (
     <>
-      <form className={classes.userFiledsContainer}>
-        <label className={classes.textField}>
-          <Typography style={{ width: "10rem" }}>first name :</Typography>
-          <TextField
-            variant="outlined"
-            fullWidth
-            placeholder="enter first name"
-            value={states.firstName}
-            name="firstName"
-            onChange={handleChange}
-            helperText={
-              <Typography component="span" color="error">
-                {errors?.firstName && errors?.firstName.isLength}
-              </Typography>
-            }
-            error={errors?.firstName ? true : false}
-          />
-        </label>
+      <form className="flex flex-col justify-center p-8">
+        <Label className={fieldRow}>
+          <span className={`w-[10rem] ${body1}`}>first name :</span>
+          <div className="w-full">
+            <Input
+              className={inputClass}
+              placeholder="enter first name"
+              value={states.firstName}
+              name="firstName"
+              onChange={handleChange}
+              aria-invalid={errors?.firstName ? true : false}
+            />
+            <p className={helperClass}>
+              {errors?.firstName && errors?.firstName.isLength}
+            </p>
+          </div>
+        </Label>
         <br />
         <br />
-        <label className={classes.textField}>
-          <Typography style={{ width: "10rem" }}>last name :</Typography>
-          <TextField
-            variant="outlined"
-            fullWidth
-            placeholder="enter last name"
-            value={states.lastName}
-            name="lastName"
-            onChange={handleChange}
-            helperText={
-              <Typography component="span" color="error">
-                {errors?.lastName && errors?.lastName.isLength}
-              </Typography>
-            }
-            error={errors?.lastName ? true : false}
-          />
-        </label>
+        <Label className={fieldRow}>
+          <span className={`w-[10rem] ${body1}`}>last name :</span>
+          <div className="w-full">
+            <Input
+              className={inputClass}
+              placeholder="enter last name"
+              value={states.lastName}
+              name="lastName"
+              onChange={handleChange}
+              aria-invalid={errors?.lastName ? true : false}
+            />
+            <p className={helperClass}>
+              {errors?.lastName && errors?.lastName.isLength}
+            </p>
+          </div>
+        </Label>
         <br />
         <br />
-        <label className={classes.textField}>
-          <Typography style={{ width: "10rem" }}>email :</Typography>
-          <TextField
-            variant="outlined"
-            fullWidth
-            placeholder="enter your email"
-            value={states.email}
-            name="email"
-            onChange={handleChange}
-            helperText={
-              <Typography component="span" color="error">
-                {errors?.email?.isEmail && errors?.email?.isEmail}
-                {errors?.email === 1 && "email already exist"}
-              </Typography>
-            }
-            error={errors?.email ? true : false}
-          />
-        </label>
+        <Label className={fieldRow}>
+          <span className={`w-[10rem] ${body1}`}>email :</span>
+          <div className="w-full">
+            <Input
+              className={inputClass}
+              placeholder="enter your email"
+              value={states.email}
+              name="email"
+              onChange={handleChange}
+              aria-invalid={errors?.email ? true : false}
+            />
+            <p className={helperClass}>
+              {errors?.email?.isEmail && errors?.email?.isEmail}
+              {errors?.email === 1 && "email already exist"}
+            </p>
+          </div>
+        </Label>
         <br />
         <br />
-        <label className={classes.textField}>
-          <Typography style={{ width: "10rem" }}>password :</Typography>
-          <TextField
-            variant="outlined"
-            fullWidth
-            placeholder="enter your password"
-            value={states.password}
-            name="password"
-            type="password"
-            onChange={handleChange}
-            helperText={
-              <Typography component="span" color="error">
-                {errors?.password && errors?.password.isLength}
-              </Typography>
-            }
-            error={errors?.password ? true : false}
-          />
-        </label>
+        <Label className={fieldRow}>
+          <span className={`w-[10rem] ${body1}`}>password :</span>
+          <div className="w-full">
+            <Input
+              className={inputClass}
+              placeholder="enter your password"
+              value={states.password}
+              name="password"
+              type="password"
+              onChange={handleChange}
+              aria-invalid={errors?.password ? true : false}
+            />
+            <p className={helperClass}>
+              {errors?.password && errors?.password.isLength}
+            </p>
+          </div>
+        </Label>
         <br />
         <br />
-        <label className={classes.textField}>
-          <Typography style={{ width: "10rem" }}>description :</Typography>
-          <TextField
-            variant="outlined"
-            fullWidth
+        <Label className={fieldRow}>
+          <span className={`w-[10rem] ${body1}`}>description :</span>
+          <Input
+            className={inputClass}
             placeholder="enter your description"
             value={states.description}
             name="description"
             onChange={handleChange}
           />
-        </label>
+        </Label>
         <br />
-        <div style={{ width: "100% " }}>
-          <FormControl component="fieldset">
-            <FormLabel component="legend">Gender</FormLabel>
+        <div className="w-full">
+          <fieldset className="inline-flex flex-col border-0">
+            <legend className={`${body1} leading-none text-muted-foreground`}>
+              Gender
+            </legend>
             <RadioGroup
               aria-label="gender"
               name="gender"
               value={states.gender}
-              onChange={(e) =>
-                setState((p) => ({ ...p, gender: e.target.value }))
+              onValueChange={(value) =>
+                setState((p) => ({ ...p, gender: value }))
               }
+              className="gap-0"
             >
-              <FormControlLabel
-                value="female"
-                control={<Radio />}
-                label="Female"
-              />
-              <FormControlLabel value="male" control={<Radio />} label="Male" />
-              <FormControlLabel
-                value="personale"
-                control={<Radio />}
-                label="personale"
-              />
+              <Label className={`${body1} cursor-pointer gap-2 py-[9px]`}>
+                <RadioGroupItem className={secondaryRadio} value="female" />
+                Female
+              </Label>
+              <Label className={`${body1} cursor-pointer gap-2 py-[9px]`}>
+                <RadioGroupItem className={secondaryRadio} value="male" />
+                Male
+              </Label>
+              <Label className={`${body1} cursor-pointer gap-2 py-[9px]`}>
+                <RadioGroupItem className={secondaryRadio} value="personale" />
+                personale
+              </Label>
             </RadioGroup>
-          </FormControl>
+          </fieldset>
         </div>
         <br /> <br />
-        <label className={classes.textField}>
-          <Typography variant="h6" style={{ width: "10rem" }}>
-            borth Date :
-          </Typography>
-          <TextField
-            type="date"
-            name="borthDate"
-            value={states.borthDate}
-            className={classes.textField}
-            onChange={handleChange}
-            InputLabelProps={{
-              shrink: true,
-            }}
-            helperText={
-              <Typography component="span" color="error">
-                {errors?.borthDate && "inValid Date"}
-              </Typography>
-            }
-            error={errors?.borthDate ? true : false}
-          />
-        </label>
+        <Label className={fieldRow}>
+          <span className={`w-[10rem] ${h6}`}>borth Date :</span>
+          <div className="w-full">
+            <Input
+              type="date"
+              name="borthDate"
+              value={states.borthDate}
+              className="w-auto font-sans text-base font-normal md:text-base"
+              onChange={handleChange}
+              aria-invalid={errors?.borthDate ? true : false}
+            />
+            <p className={helperClass}>
+              {errors?.borthDate && "inValid Date"}
+            </p>
+          </div>
+        </Label>
         <br /> <br />
-        <Typography variant="h6" color="secondary">
-          phone :
-        </Typography>
-        <label className={classes.textField}>
-          <Typography variant="h6" style={{ width: "10rem" }}>
-            number :
-          </Typography>
-          <TextField
-            variant="outlined"
-            fullWidth
-            placeholder="enter your phone number"
-            value={states.phone.number}
-            type="tel"
-            name="number"
-            onChange={(e) => handleChange(e, "phone")}
-            helperText={
-              <Typography component="span" color="error">
-                {errors["phone.number"] === 1 && "number already exist"}
-              </Typography>
-            }
-            error={errors["phone.number"] === 1 ? true : false}
-          />
-        </label>
-        <Typography variant="h6" color="textSecondary">
-          would you phone be visible to people :
+        <h6 className={`${h6} text-secondary`}>phone :</h6>
+        <Label className={fieldRow}>
+          <span className={`w-[10rem] ${h6}`}>number :</span>
+          <div className="w-full">
+            <Input
+              className={inputClass}
+              placeholder="enter your phone number"
+              value={states.phone.number}
+              type="tel"
+              name="number"
+              onChange={(e) => handleChange(e, "phone")}
+              aria-invalid={errors["phone.number"] === 1 ? true : false}
+            />
+            <p className={helperClass}>
+              {errors["phone.number"] === 1 && "number already exist"}
+            </p>
+          </div>
+        </Label>
+        <Label className={`${h6} block cursor-pointer text-muted-foreground`}>
+          would you phone be visible to people :{" "}
           <Checkbox
+            className={`${secondaryCheckbox} align-middle`}
             checked={states.phone.visible}
             name="visible"
-            onChange={(e) => handleChange(e, "phone")}
+            onCheckedChange={(checked) =>
+              handleChange(
+                { target: { name: "visible", type: "checkbox", checked } },
+                "phone"
+              )
+            }
           />
-        </Typography>
+        </Label>
         {errors?.userName && (
-          <Typography variant="h6" color="secondary">
-            {errors.userName}
-          </Typography>
+          <h6 className={`${h6} text-secondary`}>{errors.userName}</h6>
         )}
       </form>
-      <div style={{ padding: "0 1.5em" }}>
+      <div className="px-[1.5em]">
         <Button
           onClick={handleBack}
           disabled={false}
-          color="secondary"
-          variant="contained"
-          size="large"
+          variant="secondary"
+          size="lg"
+          className="uppercase"
         >
           Back
         </Button>
-        <Button
-          className={classes.button}
-          color="primary"
-          variant="contained"
-          onClick={submit}
-          size="large"
-        >
+        <Button className="float-right uppercase" onClick={submit} size="lg">
           finish
         </Button>
       </div>

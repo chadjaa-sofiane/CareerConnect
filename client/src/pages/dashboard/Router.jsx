@@ -8,9 +8,11 @@ import PostDetails from "../../components/postComponent/postDetails";
 import CreatePost from "./CreatePost";
 import Grid from "@material-ui/core/Grid";
 import { useToken, useGetMyInfo } from "../../lib/hooks";
+import { useReactiveVar } from "@apollo/client";
 import { userInfo } from "../../cache";
 import { makeStyles } from "@material-ui/core/styles";
 import CreateBlog from "./CreateBlog";
+import CircularProgress from "@material-ui/core/CircularProgress";
 
 const useStyle = makeStyles({
   root: {
@@ -20,9 +22,22 @@ const useStyle = makeStyles({
 
 function RouterApp() {
   const classes = useStyle();
-  const loading1 = useToken();
-  const loading2 = useGetMyInfo();
-  if (loading1 || loading2 || !userInfo()) return "loading...";
+  const tokenReady = useToken(); // 1. access token available
+  const infoLoading = useGetMyInfo(tokenReady); // 2. then load the profile
+  const me = useReactiveVar(userInfo);
+  if (!tokenReady || infoLoading || !me)
+    return (
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          minHeight: "60vh",
+        }}
+      >
+        <CircularProgress color="primary" />
+      </div>
+    );
   return (
     <>
       <DashBoardHeader />

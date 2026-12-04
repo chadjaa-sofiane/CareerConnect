@@ -10,6 +10,7 @@ import expressApp from "./expressApp";
 import connectionString from "./configs/db";
 import { customAuthChecker } from "./lib/customAuthChecker";
 import { graphqlUploadExpress } from "graphql-upload";
+import { initImageStorage } from "./lib/files";
 
 (async () => {
   const { port, env } = config;
@@ -22,6 +23,7 @@ import { graphqlUploadExpress } from "graphql-upload";
     })
     .then(() => console.log("connection with database successfuly "))
     .catch(() => console.log("connection with database failed !!"));
+  await initImageStorage();
 
   const schemaOption: BuildSchemaOptions = {
     resolvers,

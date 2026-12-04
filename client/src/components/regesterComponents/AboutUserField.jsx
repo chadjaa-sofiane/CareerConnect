@@ -1,49 +1,27 @@
-import Button from "@material-ui/core/Button";
-import { makeStyles } from "@material-ui/core";
-
-const useStyle = makeStyles(() => ({
-  textFiledsContainer: {
-    display: "flex",
-    justifyContent: "center",
-    flexDirection: "column",
-    padding: "2rem",
-  },
-  textField: {
-    width: "100%",
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  button: {
-    float: "right",
-  },
-}));
+import { Button } from "@/components/ui/button";
 
 function AboutUserField({ children, handleBack, handleNext }) {
-  const classes = useStyle();
   return (
     <>
-      <form className={classes.textFiledsContainer}>{children}</form>
-      <br/>
-      <br/>
-      <div style={{ padding: "0 1.5em" }}>
+      <form className="flex flex-col justify-center p-8">{children}</form>
+      <br />
+      <br />
+      <div className="px-[1.5em]">
         <Button
           onClick={handleBack}
           disabled={false}
-          color="secondary"
-          variant="contained"
-          size="large"
+          variant="secondary"
+          size="lg"
+          className="uppercase"
         >
           Back
         </Button>
         <Button
-          className={classes.button}
-          color="primary"
-          variant="contained"
+          className="float-right uppercase"
           onClick={() => {
             handleNext();
           }}
-          size="large"
+          size="lg"
         >
           next
         </Button>

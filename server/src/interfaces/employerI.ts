@@ -1,9 +1,9 @@
-import { employerType } from "../enums";
+import { EmployerType } from "../enums";
 import UserI from "./userI";
 
 
 interface employerI extends UserI {
-  employerType: employerType;
+  employerType: EmployerType;
   propertyType: string;
   workPlace: {
     adress: string;

@@ -1,4 +1,7 @@
-import "@fontsource/roboto";
+import "@fontsource/inter/400.css";
+import "@fontsource/inter/500.css";
+import "@fontsource/inter/600.css";
+import "@fontsource/inter/700.css";
 import { Switch, Route } from "react-router-dom";
 import Login from "./pages/Login";
 import Regester from "./pages/Regester";
@@ -12,22 +15,26 @@ import Theme from "./lib/Theme";
 function App() {
   return (
     <Theme>
-      <Container maxWidth="xl">
-        <Switch>
-          <LogRoute path="/login">
+      <Switch>
+        <LogRoute path="/login">
+          <Container maxWidth="xl">
             <Login />
-          </LogRoute>
-          <LogRoute path="/regester">
+          </Container>
+        </LogRoute>
+        <LogRoute path="/regester">
+          <Container maxWidth="xl">
             <Regester />
-          </LogRoute>
-          <AuthRoute path="/dashboard">
+          </Container>
+        </LogRoute>
+        <AuthRoute path="/dashboard">
+          <Container maxWidth="xl">
             <DashboardRouter />
-          </AuthRoute>
-          <Route path="/" exact>
-            <HomeRouter />
-          </Route>
-        </Switch>
-      </Container>
+          </Container>
+        </AuthRoute>
+        <Route path="/" exact>
+          <HomeRouter />
+        </Route>
+      </Switch>
     </Theme>
   );
 }

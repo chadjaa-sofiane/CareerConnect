@@ -42,11 +42,15 @@ const UserCard = ({ data }) => {
     <Grid item xs={12} sm={6} md={4}>
       <Card className={classes.userCard}>
         <CardHeader
-          title={`${firstName} ${lastName}`}
+          title={
+            <Typography color="primary" style={{ fontWeight: 600 }}>
+              {`${firstName} ${lastName}`}
+            </Typography>
+          }
           avatar={
             <Avatar
               onClick={() => push(`/dashboard/profile/${userName}`)}
-              src={profileImage ? `/images/${profileImage}` : ""}
+              src={profileImage || ""}
               className={classes.userAvatar}
             >
               {userName.split("")[0]}
@@ -54,7 +58,7 @@ const UserCard = ({ data }) => {
           }
         />
         <CardContent>
-          <Typography color="textPrimary" variant="h6">
+          <Typography color="textSecondary" variant="body2">
             {newdescription}
           </Typography>
         </CardContent>

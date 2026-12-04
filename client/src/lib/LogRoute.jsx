@@ -1,16 +1,17 @@
 import { Route, Redirect } from "react-router-dom";
+import { useReactiveVar } from "@apollo/client";
 import { isLoggedIn } from "../cache";
 
 const LogRoute = ({ children, ...rest }) => {
-  console.log(children);
+  const loggedIn = useReactiveVar(isLoggedIn);
   return (
     <Route
       {...rest}
       render={({ location }) =>
-        !isLoggedIn() ? (
+        !loggedIn ? (
           children
         ) : (
-          <Redirect to={{ pathname: "/", state: { from: location } }} />
+          <Redirect to={{ pathname: "/dashboard/search", state: { from: location } }} />
         )
       }
     />

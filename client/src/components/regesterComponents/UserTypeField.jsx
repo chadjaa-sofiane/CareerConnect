@@ -1,24 +1,4 @@
-import Button from "@material-ui/core/Button";
-import Typography from "@material-ui/core/Typography";
-import { makeStyles } from "@material-ui/core/styles";
-
-const useStyle = makeStyles((theme) => ({
-  title: {
-    textAlign: "center",
-  },
-  userTypeContainer: {
-    display: "flex",
-    justifyContent: "space-around",
-  },
-  userTypeicon: {
-    width: theme.spacing(20),
-    height: theme.spacing(20),
-  },
-  userTypeLAbel: {
-    cursor: "pointer",
-    textAlign: "center",
-  },
-}));
+import { Button } from "@/components/ui/button";
 
 function UserTypeField({
   states,
@@ -27,7 +7,6 @@ function UserTypeField({
   handleBack,
   handleNext,
 }) {
-  const classes = useStyle();
   function getNext() {
     handleNext();
     if (states.userType === "jobSekeer") {
@@ -42,21 +21,24 @@ function UserTypeField({
   }
   return (
     <>
-      <Typography className={classes.title} variant="h4">
+      <h4 className="text-center font-sans text-[2.125rem] font-normal leading-[1.235]">
         specific user type
-      </Typography>
+      </h4>
       <br />
       <br />
-      <div className={classes.userTypeContainer}>
-        <label className={classes.userTypeLAbel} htmlFor="employer">
+      <div className="flex justify-around">
+        <label className="cursor-pointer text-center" htmlFor="employer">
           <Button
-            className={classes.btn}
-            component="span"
-            color="primary"
-            variant={states.userType === "employer" ? "contained" : "outlined"}
-            size="large"
+            asChild
+            variant={states.userType === "employer" ? "default" : "outline"}
+            size="lg"
+            className={
+              states.userType === "employer"
+                ? "uppercase"
+                : "border-primary/50 bg-transparent uppercase text-primary hover:border-primary hover:bg-primary/5 hover:text-primary"
+            }
           >
-            Employer
+            <span>Employer</span>
           </Button>
         </label>
         <input
@@ -67,15 +49,18 @@ function UserTypeField({
           id="employer"
           onChange={handleChange}
         />
-        <label className={classes.userTypeLAbel} htmlFor="jobSekeer">
+        <label className="cursor-pointer text-center" htmlFor="jobSekeer">
           <Button
-            className={classes.btn}
-            component="span"
-            color="primary"
-            variant={states.userType === "jobSekeer" ? "contained" : "outlined"}
-            size="large"
+            asChild
+            variant={states.userType === "jobSekeer" ? "default" : "outline"}
+            size="lg"
+            className={
+              states.userType === "jobSekeer"
+                ? "uppercase"
+                : "border-primary/50 bg-transparent uppercase text-primary hover:border-primary hover:bg-primary/5 hover:text-primary"
+            }
           >
-            Job Sekeer
+            <span>Job Sekeer</span>
           </Button>
         </label>
         <input
@@ -91,22 +76,20 @@ function UserTypeField({
       <br />
       <br />
 
-      <div style={{ padding: "0 3em" }}>
+      <div className="px-[3em]">
         <Button
           onClick={handleBack}
           disabled={false}
-          color="secondary"
-          variant="contained"
-          size="large"
+          variant="secondary"
+          size="lg"
+          className="uppercase"
         >
           Back
         </Button>
         <Button
-          color="primary"
-          variant="contained"
-          style={{ float: "right" }}
+          className="float-right uppercase"
           onClick={getNext}
-          size="large"
+          size="lg"
         >
           next
         </Button>

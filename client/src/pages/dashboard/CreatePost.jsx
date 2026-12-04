@@ -20,7 +20,7 @@ const useStyle = makeStyles(() => ({
     display: "flex",
     justifyContent: "space-between",
     flexDirection: "column",
-    padding: "1rem",
+    padding: "1.75rem",
   },
   textField: {
     width: "100%",
@@ -32,10 +32,10 @@ const useStyle = makeStyles(() => ({
     width: "10rem",
   },
   JobNeededContainer: {
-    padding: "2rem",
+    padding: "1.5rem",
     display: "flex",
     flexDirection: "column",
-    marginTop: "2rem",
+    marginTop: "1.5rem",
   },
   workRange: {
     display: "flex",

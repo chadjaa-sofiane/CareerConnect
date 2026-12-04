@@ -1,50 +1,26 @@
-import clsx from "clsx";
-import PersonAddIcon from "@material-ui/icons/PersonAdd";
-import PersonIcon from "@material-ui/icons/Person";
-import LocationOnIcon from "@material-ui/icons/LocationOn";
-import SettingsIcon from "@material-ui/icons/Settings";
-import { makeStyles } from "@material-ui/core/styles";
+import { MapPin, User, Settings, UserPlus } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-const useColorlibStepIconStyles = makeStyles({
-  root: {
-    backgroundColor: "#ccc",
-    zIndex: 1,
-    color: "#fff",
-    width: 50,
-    height: 50,
-    display: "flex",
-    borderRadius: "50%",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  active: {
-    backgroundImage:
-      "linear-gradient( 136deg, rgb(242,113,33) 0%, rgb(233,64,87) 50%, rgb(138,35,135) 100%)",
-    boxShadow: "0 4px 10px 0 rgba(0,0,0,.25)",
-  },
-  completed: {
-    backgroundImage:
-      "linear-gradient( 136deg, rgb(242,113,33) 0%, rgb(233,64,87) 50%, rgb(138,35,135) 100%)",
-  },
-});
+const colorlibGradient =
+  "bg-[linear-gradient(136deg,rgb(242,113,33)_0%,rgb(233,64,87)_50%,rgb(138,35,135)_100%)]";
 
 function ColorlibStepIcon(props) {
-  const classes = useColorlibStepIconStyles();
   const { active, completed } = props;
 
   const icons = {
-    1: <LocationOnIcon />,
-    2: <PersonIcon />,
-    3: <SettingsIcon />,
-    4: <PersonAddIcon />,
+    1: <MapPin />,
+    2: <User />,
+    3: <Settings />,
+    4: <UserPlus />,
   };
 
   return (
     <div
-      className={clsx(classes.root, {
-        [classes.active]: active,
-        [classes.completed]: completed,
-      })}
+      className={cn(
+        "z-10 flex h-[50px] w-[50px] items-center justify-center rounded-full bg-[#ccc] text-white",
+        active && cn(colorlibGradient, "shadow-[0_4px_10px_0_rgba(0,0,0,.25)]"),
+        completed && colorlibGradient
+      )}
     >
       {icons[String(props.icon)]}
     </div>

@@ -1,0 +1,30 @@
+{
+  "name": "careerconnect",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CareerConnect job board - React client + GraphQL API monorepo",
+  "license": "MIT",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "engines": {
+    "node": ">=18",
+    "yarn": "^1.22"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n server,client -c blue,green \"yarn workspace @careerconnect/server dev\" \"yarn workspace @careerconnect/client dev\"",
+    "dev:server": "yarn workspace @careerconnect/server dev",
+    "dev:client": "yarn workspace @careerconnect/client dev",
+    "build": "yarn workspace @careerconnect/server build && yarn workspace @careerconnect/client build",
+    "start": "yarn workspace @careerconnect/server start",
+    "clean": "rimraf node_modules client/node_modules server/node_modules server/dist client/dist",
+    "docker:up": "docker compose up --build -d",
+    "docker:down": "docker compose down",
+    "docker:logs": "docker compose logs -f"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "rimraf": "^5.0.5"
+  }
+}

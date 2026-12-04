@@ -1,5 +1,8 @@
 import express, { Application, Response, NextFunction } from "express";
 import { join } from "path";
+import { mkdirSync } from "fs";
+import config from "./configs";
+import { imagePaths } from "./lib/files";
 
 class App {
   private app: Application;
@@ -44,8 +47,11 @@ class App {
   }
 
   private assets() {
-    this.app.use(express.static(join(__dirname, "public")));
-    this.app.use(express.static("views"));
+    // make sure the upload folders exist (e.g. on a fresh docker volume)
+    Object.values(imagePaths).forEach((dir) =>
+      mkdirSync(join(config.publicDir, "images", dir), { recursive: true })
+    );
+    this.app.use(express.static(config.publicDir));
   }
   get APP(){
     return this.app

@@ -40,7 +40,7 @@ function Post({
     <PostCard>
       <CardHeader
         title={
-          <TypoGraphy color="primary" variant="h5">
+          <TypoGraphy color="primary" variant="h6">
             {title}
           </TypoGraphy>
         }
@@ -64,27 +64,37 @@ function Post({
       <CardActions>
         <div
           style={{
-            padding: ".5rem 1rem",
             display: "flex",
-            justifyContent: "space-around",
+            flexWrap: "wrap",
+            gap: ".5rem",
+            alignItems: "center",
           }}
         >
           {jobsNeeded?.map(({ job }, index) => (
-            <TypoGraphy
+            <span
               key={index}
-              style={{ marginRight: "1rem" }}
-              color="secondary"
+              style={{
+                background: "#fff7ed",
+                color: "#c2410c",
+                border: "1px solid #fed7aa",
+                borderRadius: 999,
+                padding: ".25rem .75rem",
+                fontSize: ".8rem",
+                fontWeight: 600,
+              }}
             >
               {job}
-            </TypoGraphy>
+            </span>
           ))}
         </div>
         <Button
-          style={{ marginLeft: "auto" }}
+          style={{ marginLeft: "auto", flexShrink: 0 }}
           color="primary"
+          variant="outlined"
+          size="small"
           onClick={() => history.push(`/dashboard/post/${_id}`)}
         >
-          Learn More
+          Learn more
         </Button>
       </CardActions>
     </PostCard>

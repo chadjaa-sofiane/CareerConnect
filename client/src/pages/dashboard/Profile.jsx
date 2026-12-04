@@ -20,12 +20,15 @@ const useStyles = makeStyles((theme) => ({
     display: "flex",
     flexDirection: "column",
     alignItems: "center",
-    padding: ".5rem",
+    padding: "2rem 1.25rem 1.5rem",
     textAlign: "center",
+    border: `1px solid ${theme.palette.divider}`,
   },
   avatar: {
-    width: theme.spacing(20),
-    height: theme.spacing(20),
+    width: theme.spacing(18),
+    height: theme.spacing(18),
+    marginBottom: ".75rem",
+    border: "4px solid #e0e7ff",
   },
   secondaryText: {
     width: "100%",
@@ -68,12 +71,12 @@ function Profile() {
     return (
       <>
         <Grid item xs={12} sm={6} md={3}>
-          <Paper square className={classes.profileCard}>
+          <Paper elevation={0} className={classes.profileCard}>
             <Avatar
-              src={profileImage ? `/images/${profileImage}` : ""}
+              src={profileImage || ""}
               className={classes.avatar}
             ></Avatar>
-            <Typography color="primary" variant="h4">
+            <Typography color="primary" variant="h5">
               {` ${firstName} ${lastName}`}
             </Typography>
             <br />

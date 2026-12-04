@@ -4,8 +4,9 @@ import { withStyles } from "@material-ui/styles";
 
 const JobNeedContainer = withStyles((theme) => ({
   root: {
-    padding: "1rem",
+    padding: "1.25rem 1.5rem",
     marginTop: "1rem",
+    borderLeft: `3px solid ${theme.palette.secondary.main}`,
   },
 }))(Paper);
 
@@ -14,7 +15,9 @@ const JobsNeededCard = ({
 }) => {
   return (
     <JobNeedContainer variant="outlined">
-      <Typography color="secondary" variant="h6">{`job: ${job}`}</Typography>
+      <Typography color="secondary" variant="h6" style={{ marginBottom: ".35rem" }}>
+        {job}
+      </Typography>
       <Typography color="textSecondary">
         {workTimeRange &&
           `Work Time Range: ${workTimeRange.start}:00 - ${workTimeRange.finish}:00`}

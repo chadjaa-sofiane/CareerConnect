@@ -9,7 +9,7 @@ import { useTabValue } from "../lib/hooks";
 const useStyle = makeStyles((theme) => ({
   root: {
     marginBottom: "1rem",
-    padding: "1rem 1rem 0 1rem",
+    padding: "0 .75rem",
   },
 }));
 
@@ -27,9 +27,9 @@ function SearchBar() {
           onChange={handleChange}
           aria-label="search bar"
         >
-          <Tab label="posts" />
-          <Tab label="employers" />
-          <Tab label="jobSekeers" />
+          <Tab label="Posts" />
+          <Tab label="Employers" />
+          <Tab label="Job seekers" />
         </Tabs>
       </Paper>
     </Grid>

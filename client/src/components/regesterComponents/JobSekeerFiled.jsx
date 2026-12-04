@@ -1,43 +1,39 @@
 import { useQuery } from "@apollo/client";
 import { GET_JOB_FIELD } from "../../graphql/queries";
-import Typography from "@material-ui/core/Typography";
-import Select from "@material-ui/core/Select";
-import { makeStyles } from "@material-ui/core";
-import MenuItem from "@material-ui/core/MenuItem";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
-const useStyle = makeStyles(() => ({
-  textField: {
-    width: "100%",
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  button: {
-    float: "right",
-  },
-}));
+const fieldRow = "flex w-full items-center justify-between";
+const h6 = "font-sans text-base font-semibold leading-normal";
 
 function JobSekeerFiled({ states, setState, handleChange }) {
-  const classes = useStyle();
   const { data, loading } = useQuery(GET_JOB_FIELD, {
     variables: { jobField: states.jobFiled },
   });
   return (
     <>
-      <Typography className={classes.textField} variant="h6" color="primary">
-        job sekeer filed
-      </Typography>
-      <div className={classes.textField}>
-        <Typography variant="h6" color="textPrimary">
-          User Type :
-        </Typography>
+      <h6 className={`${fieldRow} ${h6} text-primary`}>job sekeer filed</h6>
+      <div className={fieldRow}>
+        <span className={`${h6} text-foreground`}>User Type :</span>
         <Select
           name="type"
           value={states.jobSekeer.type}
-          onChange={(e) => handleChange(e, "jobSekeer")}
+          onValueChange={(value) =>
+            handleChange({ target: { name: "type", value } }, "jobSekeer")
+          }
         >
-          <MenuItem value="employee">employer</MenuItem>
-          <MenuItem value="freelancer">freelancer</MenuItem>
+          <SelectTrigger>
+            <SelectValue className="font-sans text-base font-normal" />
+          </SelectTrigger>
+          <SelectContent className="[&_span]:font-sans [&_span]:font-normal">
+            <SelectItem value="employee">employer</SelectItem>
+            <SelectItem value="freelancer">freelancer</SelectItem>
+          </SelectContent>
         </Select>
       </div>
       <br />
@@ -45,43 +41,49 @@ function JobSekeerFiled({ states, setState, handleChange }) {
       {loading && "loading ...."}
       {!loading && (
         <>
-          <div className={classes.textField}>
-            <Typography variant="h6" color="textPrimary">
-              job field :
-            </Typography>
+          <div className={fieldRow}>
+            <span className={`${h6} text-foreground`}>job field :</span>
             <Select
               name="jobFiled"
-              onChange={(e) =>
-                setState((p) => ({ ...p, [e.target.name]: e.target.value }))
-              }
               value={states.jobFiled}
+              onValueChange={(value) =>
+                setState((p) => ({ ...p, jobFiled: value }))
+              }
             >
-              {data &&
-                data?.getAllJobsField?.map((field) => (
-                  <MenuItem key={field} value={field}>
-                    {field}
-                  </MenuItem>
-                ))}
+              <SelectTrigger>
+                <SelectValue className="font-sans text-base font-normal" />
+              </SelectTrigger>
+              <SelectContent className="[&_span]:font-sans [&_span]:font-normal">
+                {data &&
+                  data?.getAllJobsField?.map((field) => (
+                    <SelectItem key={field} value={field}>
+                      {field}
+                    </SelectItem>
+                  ))}
+              </SelectContent>
             </Select>
           </div>
-          <div className={classes.textField}>
-            <Typography variant="h6" color="textPrimary">
-              jobs
-            </Typography>
+          <div className={fieldRow}>
+            <span className={`${h6} text-foreground`}>jobs</span>
             <Select
-              onChange={(e) =>
+              value={states.jobSekeer.jobs || data.jobAccordingField[0]}
+              onValueChange={(value) =>
                 setState((p) => ({
                   ...p,
-                  jobSekeer: { ...states["jobSekeer"], jobs: e.target.value },
+                  jobSekeer: { ...states["jobSekeer"], jobs: value },
                 }))
               }
-              value={states.jobSekeer.jobs || data.jobAccordingField[0]}
             >
-              {data?.jobAccordingField?.map((field) => (
-                <MenuItem key={field} value={field}>
-                  {field}
-                </MenuItem>
-              ))}
+              <SelectTrigger>
+                <SelectValue className="font-sans text-base font-normal" />
+              </SelectTrigger>
+              <SelectContent className="[&_span]:font-sans [&_span]:font-normal">
+                {data?.jobAccordingField?.map((field) => (
+                  <SelectItem key={field} value={field}>
+                    {field}
+                  </SelectItem>
+                ))}
+              </SelectContent>
             </Select>
           </div>
         </>

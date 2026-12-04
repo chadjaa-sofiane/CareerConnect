@@ -28,6 +28,8 @@ const userStyle = makeStyles((theme) => ({
   media: {
     height: 0,
     paddingTop: "56.25%", // 16:9
+    borderRadius: 12,
+    margin: "0 16px",
   },
 }));
 
@@ -54,13 +56,13 @@ function BlogCard({ data }) {
             <Avatar
               className={classes.avatar}
               onClick={() => push(`/dashboard/profile/${userName}`)}
-              src={profileImage ? `/images/${profileImage}` : ""}
+              src={profileImage || ""}
             >
               {firstName.split("")[0]}
             </Avatar>
           }
           title={
-            <Typography color="primary">
+            <Typography color="primary" style={{ fontWeight: 600 }}>
               {`${firstName} ${lastName}`}
             </Typography>
           }
@@ -75,7 +77,7 @@ function BlogCard({ data }) {
           <CardMedia
             className={classes.media}
             alt="blog"
-            image={`/images/${imageUrl}`}
+            image={imageUrl}
           />
         )}
         <BlogSetting
@@ -85,11 +87,11 @@ function BlogCard({ data }) {
           blogId={_id}
         />
         <CardContent>
-          <Typography variant="h5" color="primary">
-            {body}
-          </Typography>
-          <Typography variant="h6" color="textPrimary">
+          <Typography variant="h6" color="textPrimary" gutterBottom>
             {title}
+          </Typography>
+          <Typography variant="body1" color="textSecondary">
+            {body}
           </Typography>
         </CardContent>
       </Card>

@@ -5,8 +5,9 @@ import {
   useApolloClient,
   useLazyQuery,
   useMutation,
+  useQuery,
 } from "@apollo/client";
-import { isLoggedIn, userInfo } from "../cache";
+import { isLoggedIn, userInfo, clearSession, isAuthError, sessionNotice } from "../cache";
 import { GET_MY_INFO } from "../graphql/queries";
 
 export const useForm = (initialState = {}) => {
@@ -31,37 +32,75 @@ export const useForm = (initialState = {}) => {
   return [state, onChange, setState];
 };
 
-export const useToken = () => {
-  const [refresh, { data, loading }] = useLazyQuery(
-    gql`
-      query refreshToken($refreshToken: String!) {
-        refreshToken(refreshToken: $refreshToken)
-      }
-    `,
-    { variables: { refreshToken: localStorage.getItem("refreshToken") } }
+const REFRESH_TOKEN = gql`
+  query refreshToken($refreshToken: String!) {
+    refreshToken(refreshToken: $refreshToken)
+  }
+`;
+
+const SESSION_EXPIRED = "Your session has expired or the account no longer exists. Please log in again.";
+
+/** Drop the session and go to the login page (used when the API rejects our tokens). */
+export const useEndSession = () => {
+  const client = useApolloClient();
+  return useCallback(
+    (notice = SESSION_EXPIRED) => {
+      clearSession(notice); // isLoggedIn(false) -> <AuthRoute> redirects to /login
+      client.cache.evict({ fieldName: "getMyInfo" });
+      client.cache.gc();
+    },
+    [client]
   );
-  const refreshAccesToken = useCallback(() => {
-    if (!isLoggedIn()) return;
-    refresh();
-    if (data) sessionStorage.setItem("accessToken", data.refreshToken);
-  }, [data, refresh]);
-  useEffect(() => {
-    refreshAccesToken();
-  }, [refreshAccesToken]);
-  return loading;
 };
 
-export const useGetMyInfo = () => {
-  const [getMyInfoQuery, { data, loading, error }] = useLazyQuery(GET_MY_INFO);
-  const getData = useCallback(() => {
-    if (!isLoggedIn()) return;
-    getMyInfoQuery();
-    if (data && !loading) userInfo(data.getMyInfo);
-  }, [data, getMyInfoQuery, loading]);
+/**
+ * Step 1 of the dashboard bootstrap: make sure we hold an access token.
+ * Returns true once a token is available (either already in sessionStorage or freshly
+ * obtained from the refresh token). A rejected refresh token ends the session.
+ */
+export const useToken = () => {
+  const endSession = useEndSession();
+  const [ready, setReady] = useState(() => !!sessionStorage.getItem("accessToken"));
+  const [refresh] = useLazyQuery(REFRESH_TOKEN, {
+    fetchPolicy: "network-only",
+    onCompleted(data) {
+      if (!data?.refreshToken) return endSession();
+      sessionStorage.setItem("accessToken", data.refreshToken);
+      setReady(true);
+    },
+    onError() {
+      endSession();
+    },
+  });
   useEffect(() => {
-    getData();
-  }, [getData]);
-  return loading;
+    if (ready || !isLoggedIn()) return;
+    const refreshToken = localStorage.getItem("refreshToken");
+    if (!refreshToken) return endSession();
+    refresh({ variables: { refreshToken } });
+  }, [ready, refresh, endSession]);
+  return ready;
+};
+
+/**
+ * Step 2: load the profile into the `userInfo` reactive var. Only runs once `enabled`
+ * (i.e. after useToken() reported a token), so the request always carries the Authorization
+ * header. If the API answers "unauthenticated" (stale token, deleted account) the session ends.
+ */
+export const useGetMyInfo = (enabled = true) => {
+  const endSession = useEndSession();
+  const { loading } = useQuery(GET_MY_INFO, {
+    skip: !enabled || !isLoggedIn(),
+    fetchPolicy: "network-only",
+    onCompleted(data) {
+      if (data?.getMyInfo) userInfo(data.getMyInfo);
+      else endSession();
+    },
+    onError(error) {
+      if (isAuthError(error.graphQLErrors)) endSession();
+      else endSession("Could not load your profile. Please log in again.");
+    },
+  });
+  return !enabled || loading;
 };
 
 export const useLogAuth = (MUTATION, input, setErrors) => {
@@ -79,6 +118,7 @@ export const useLogAuth = (MUTATION, input, setErrors) => {
         localStorage.setItem("refreshToken", Login.refreshToken);
       }
       isLoggedIn(true);
+      sessionNotice("");
       history.push("/dashboard/search");
     },
     onError({ graphQLErrors }) {
@@ -143,10 +183,9 @@ export const useLogout = () => {
   const client = useApolloClient();
   const { push } = useHistory();
   function logout() {
-    client.cache.evict({ fieldName: "me" });
+    clearSession();
+    client.cache.evict({ fieldName: "getMyInfo" });
     client.cache.gc();
-    localStorage.clear();
-    isLoggedIn(false);
     push("/");
   }
   return logout;

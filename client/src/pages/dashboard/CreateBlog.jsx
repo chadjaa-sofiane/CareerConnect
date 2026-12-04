@@ -8,9 +8,10 @@ import { CREAT_BLOG } from "../../graphql/mutations";
 import { useMutation } from "@apollo/client";
 import { userInfo } from "../../cache";
 
-const userStyles = makeStyles({
+const userStyles = makeStyles((theme) => ({
   root: {
-    padding: "1em",
+    padding: "1.75rem",
+    border: `1px solid ${theme.palette.divider}`,
   },
   imagesField: {
     width: "100%",
@@ -18,8 +19,11 @@ const userStyles = makeStyles({
   image: {
     width: "100%",
     height: "20em",
+    objectFit: "cover",
+    borderRadius: 12,
+    marginBottom: "1rem",
   },
-});
+}));
 
 function CreateBlog() {
   const { push } = useHistory();
@@ -66,7 +70,6 @@ function CreateBlog() {
     };
     reader.readAsDataURL(file);
   }
-  console.log(states);
   return (
     <Grid item xs={12} sm={8} md={6} style={{ margin: "3em auto" }}>
       <Paper className={classes.root}>

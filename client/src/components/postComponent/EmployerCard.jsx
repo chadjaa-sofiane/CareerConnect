@@ -34,7 +34,7 @@ const EmployerCard = ({ employer }) => {
       <CardHeader
         avatar={
           <Avatar
-            src={profileImage ? `/images/${profileImage}` : ""}
+            src={profileImage || ""}
             className={classes.avatar}
             onClick={() => push(`/dashboard/profile/${firstName}_${lastName}`)}
           >
@@ -44,22 +44,21 @@ const EmployerCard = ({ employer }) => {
         title={
           <TypoGraphy
             color="primary"
-            variant="h5"
+            variant="h6"
           >{`${firstName} ${lastName}`}</TypoGraphy>
         }
         subheader={
-          <TypoGraphy color="secondary" variant="h6">
-            <a href={`email:${email}`}>{email}</a>
+          <TypoGraphy color="secondary" variant="body2">
+            <a href={`mailto:${email}`}>{email}</a>
           </TypoGraphy>
         }
       />
       <CardContent>
-        <TypoGraphy
-          variant="h6"
-          color="textSecondary"
-        >{`state : ${state}`}</TypoGraphy>
-        <TypoGraphy varint="h6" color="textSecondary">
-          {`jobFiled: ${jobFiled}`}
+        <TypoGraphy variant="body2" color="textSecondary">
+          {`State: ${state}`}
+        </TypoGraphy>
+        <TypoGraphy variant="body2" color="textSecondary">
+          {`Job field: ${jobFiled}`}
         </TypoGraphy>
       </CardContent>
       <CardAction>

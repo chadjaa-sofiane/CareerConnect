@@ -1,48 +1,45 @@
 import { useQuery } from "@apollo/client";
 import { GET_JOB_FIELD } from "../../graphql/queries";
-import Typography from "@material-ui/core/Typography";
-import TextField from "@material-ui/core/TextField";
-import Select from "@material-ui/core/Select";
-import { makeStyles } from "@material-ui/core/styles";
-import MenuItem from "@material-ui/core/MenuItem";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
-const useStyle = makeStyles(() => ({
-  textField: {
-    width: "100%",
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  button: {
-    float: "right",
-  },
-}));
+const fieldRow = "flex w-full items-center justify-between";
+const h6 = "font-sans text-base font-semibold leading-normal";
 
 function EmployerFiled({ states, setState, handleChange }) {
-  const classes = useStyle();
   const { data, loading } = useQuery(GET_JOB_FIELD, {
     variables: { jobField: states.jobFiled },
   });
   return (
     <>
-      <div className={classes.textField}>
-        <Typography variant="h6" color="textPrimary">
-          Employer Type :
-        </Typography>
+      <div className={fieldRow}>
+        <span className={`${h6} text-foreground`}>Employer Type :</span>
         <Select
           name="employerType"
           value={states.employer.employerType}
-          onChange={(e) =>
+          onValueChange={(value) =>
             setState({
               ...states,
-              employer: { ...states["employer"], employerType: e.target.value },
+              employer: { ...states["employer"], employerType: value },
             })
           }
         >
-          <MenuItem value="freelancer_hired">freelancer hired</MenuItem>
-          <MenuItem value="Proprietor">Proprietor</MenuItem>
-          <MenuItem value="administrator">administrator</MenuItem>
-          <MenuItem value="businessman">businessman</MenuItem>
+          <SelectTrigger>
+            <SelectValue className="font-sans text-base font-normal" />
+          </SelectTrigger>
+          <SelectContent className="[&_span]:font-sans [&_span]:font-normal">
+            <SelectItem value="freelancer_hired">freelancer hired</SelectItem>
+            <SelectItem value="Proprietor">Proprietor</SelectItem>
+            <SelectItem value="administrator">administrator</SelectItem>
+            <SelectItem value="businessman">businessman</SelectItem>
+          </SelectContent>
         </Select>
       </div>
       <br />
@@ -53,60 +50,57 @@ function EmployerFiled({ states, setState, handleChange }) {
           {loading && "loading ...."}
           {!loading && (
             <>
-              <div className={classes.textField}>
-                <Typography variant="h6" color="textPrimary">
-                  job field :
-                </Typography>
+              <div className={fieldRow}>
+                <span className={`${h6} text-foreground`}>job field :</span>
                 <Select
                   name="jobFiled"
-                  onChange={(e) =>
-                    setState((p) => ({ ...p, [e.target.name]: e.target.value }))
-                  }
                   value={states.jobFiled}
+                  onValueChange={(value) =>
+                    setState((p) => ({ ...p, jobFiled: value }))
+                  }
                 >
-                  {data &&
-                    data?.getAllJobsField?.map((field) => (
-                      <MenuItem key={field} value={field}>
-                        {field}
-                      </MenuItem>
-                    ))}
+                  <SelectTrigger>
+                    <SelectValue className="font-sans text-base font-normal" />
+                  </SelectTrigger>
+                  <SelectContent className="[&_span]:font-sans [&_span]:font-normal">
+                    {data &&
+                      data?.getAllJobsField?.map((field) => (
+                        <SelectItem key={field} value={field}>
+                          {field}
+                        </SelectItem>
+                      ))}
+                  </SelectContent>
                 </Select>
               </div>
               <br />
               <br />
               <div>
-                <Typography color="secondary" variant="h5">
+                <h5 className="font-sans text-2xl font-normal leading-[1.334] text-secondary">
                   organization :
-                </Typography>
+                </h5>
                 <br />
                 <br />
-                <label className={classes.textField}>
-                  <Typography variant="h6" style={{ width: "15rem" }}>
-                    name (*) :
-                  </Typography>
-                  <TextField
-                    variant="outlined"
-                    fullWidth
+                <Label className={`${fieldRow} gap-0`}>
+                  <span className={`w-[15rem] ${h6}`}>name (*) :</span>
+                  <Input
+                    className="h-11 px-3.5 font-sans text-sm font-normal md:text-sm"
                     placeholder="enter your organization name"
                     name="organizationName"
                     onChange={(e) => handleChange(e, "organization")}
                     value={states?.organization?.organizationName || ""}
                   />
-                </label>
+                </Label>
                 <br />
-                <label className={classes.textField}>
-                  <Typography variant="h6" style={{ width: "15rem" }}>
-                    description (*) :
-                  </Typography>
-                  <TextField
-                    variant="outlined"
-                    fullWidth
+                <Label className={`${fieldRow} gap-0`}>
+                  <span className={`w-[15rem] ${h6}`}>description (*) :</span>
+                  <Input
+                    className="h-11 px-3.5 font-sans text-sm font-normal md:text-sm"
                     placeholder="enter description"
                     name="organizationDescription"
                     onChange={(e) => handleChange(e, "organization")}
                     value={states?.organization?.organizationDescription || ""}
                   />
-                </label>
+                </Label>
               </div>
             </>
           )}

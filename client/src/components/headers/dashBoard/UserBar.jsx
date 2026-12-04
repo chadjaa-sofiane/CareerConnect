@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useHistory } from "react-router-dom";
 import IconButton from "@material-ui/core/IconButton";
-import Avatar from "@material-ui/core/avatar";
+import Avatar from "@material-ui/core/Avatar";
 import NotificationsIcon from "@material-ui/icons/Notifications";
 import ChatBubbleOutlineIcon from "@material-ui/icons/ChatBubbleOutline";
 import SettingsIcon from "@material-ui/icons/Settings";
@@ -22,8 +22,13 @@ const useStyles = makeStyles((theme) => ({
     },
   },
   avatar: {
-    marginLeft: "2rem",
+    marginLeft: "1.25rem",
     cursor: "pointer",
+    border: "2px solid #e0e7ff",
+    transition: "box-shadow .15s ease",
+    "&:hover": {
+      boxShadow: "0 0 0 3px rgba(99, 102, 241, 0.25)",
+    },
   },
 }));
 
@@ -44,7 +49,6 @@ const UserBar = () => {
   const classes = useStyles();
   const myInfo = userInfo();
   const history = useHistory();
-  console.log(myInfo);
   if (!myInfo) return "";
   const userName = `${myInfo?.firstName}_${myInfo?.lastName}`;
   if (myInfo)
@@ -79,7 +83,7 @@ const UserBar = () => {
         </Menu>
         <Avatar
           onClick={() => history.push(`/dashboard/profile/${userName}`)}
-          src={myInfo.profileImage ? `/images/${myInfo.profileImage}` : ""}
+          src={myInfo.profileImage || ""}
           className={classes.avatar}
         ></Avatar>
       </div>

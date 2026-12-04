@@ -1,31 +1,16 @@
-import Button from "@material-ui/core/Button";
 import { gql, useQuery } from "@apollo/client";
-import TextField from "@material-ui/core/TextField";
-import Typography from "@material-ui/core/Typography";
-import Select from "@material-ui/core/Select";
-import MenuItem from "@material-ui/core/MenuItem";
-import { makeStyles } from "@material-ui/core";
-
-const useStyle = makeStyles(() => ({
-  textFiledsContainer: {
-    display: "flex",
-    justifyContent: "center",
-    flexDirection: "column",
-    padding: "4rem",
-  },
-  textField: {
-    width: "100%",
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  button: {
-    float: "right",
-  },
-}));
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 function LocationField({ states, handleChange, handleBack, handleNext }) {
-  const classes = useStyle();
   const { data, loading } = useQuery(
     gql`
       query {
@@ -36,53 +21,59 @@ function LocationField({ states, handleChange, handleBack, handleNext }) {
   if (loading) return "loading...";
   return (
     <>
-      <form className={classes.textFiledsContainer}>
-        <label className={classes.textField}>
-          <Typography variant="h6" style={{ width: "10rem" }}>
-            adress (*) :
-          </Typography>
-          <TextField
-            variant="outlined"
-            fullWidth
+      <form className="flex flex-col justify-center p-16">
+        <Label className="flex w-full items-center justify-between gap-0">
+          <span className="w-[10rem] font-sans text-base font-semibold leading-normal">adress (*) :</span>
+          <Input
+            className="h-11 px-3.5 font-sans text-sm font-normal md:text-sm"
             placeholder="enter your adress"
             name="adress"
             onChange={handleChange}
             value={states.adress}
           />
-        </label>
+        </Label>
         <br />
         <br />
-        <div className={classes.textField}>
-          <Typography variant="h6" color="textPrimary">
+        <div className="flex w-full items-center justify-between">
+          <span className="font-sans text-base font-semibold leading-normal text-foreground">
             State :
-          </Typography>
-          <Select name="state" value={states.state} onChange={handleChange}>
-            {data &&
-              data?.getAllStates?.map((state) => (
-                <MenuItem key={state} value={state}>
-                  {state}
-                </MenuItem>
-              ))}
+          </span>
+          <Select
+            name="state"
+            value={states.state}
+            onValueChange={(value) =>
+              handleChange({ target: { name: "state", value } })
+            }
+          >
+            <SelectTrigger>
+              <SelectValue className="font-sans text-base font-normal" />
+            </SelectTrigger>
+            <SelectContent className="[&_span]:font-sans [&_span]:font-normal">
+              {data &&
+                data?.getAllStates?.map((state) => (
+                  <SelectItem key={state} value={state}>
+                    {state}
+                  </SelectItem>
+                ))}
+            </SelectContent>
           </Select>
         </div>
         <br /> <br />
       </form>
-      <div style={{ padding: "0 3em" }}>
+      <div className="px-[3em]">
         <Button
           onClick={handleBack}
           disabled={true}
-          color="secondary"
-          variant="contained"
-          size="large"
+          variant="secondary"
+          size="lg"
+          className="uppercase disabled:bg-[rgba(0,0,0,0.12)] disabled:text-[rgba(0,0,0,0.26)] disabled:opacity-100 disabled:shadow-none"
         >
           Back
         </Button>
         <Button
-          className={classes.button}
-          color="primary"
-          variant="contained"
+          className="float-right uppercase"
           onClick={handleNext}
-          size="large"
+          size="lg"
         >
           next
         </Button>

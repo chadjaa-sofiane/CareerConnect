@@ -1,10 +1,10 @@
 import { Document } from "mongoose";
-import { gender, state } from "../enums";
+import { Gender, States } from "../enums";
 
 interface userI extends Document {
   firstName: string;
   lastName: string;
-  gender: gender;
+  gender: Gender;
   createdAt: Date;
   phone: {
     number: number;
@@ -13,7 +13,7 @@ interface userI extends Document {
   email: string;
   adresse?: string;
   ipAdresses: [{ ip: string }];
-  state: state;
+  state: States;
   borthDate: Date;
   shocialMedia: [
     {

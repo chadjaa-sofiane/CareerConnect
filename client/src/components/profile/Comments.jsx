@@ -66,7 +66,7 @@ const CommentCard = ({ data }) => {
             <Avatar
               className={classes.avatar}
               onClick={() => push(`/dashboard/profile/${userName}`)}
-              src={profileImage ? `/images/${profileImage}` : ""}
+              src={profileImage || ""}
             >
               {firstName.split("")[0]}
             </Avatar>

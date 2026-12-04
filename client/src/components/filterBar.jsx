@@ -7,7 +7,7 @@ import List from "@material-ui/core/List";
 import ListItem from "@material-ui/core/ListItem";
 import ListItemText from "@material-ui/core/ListItemText";
 import Typography from "@material-ui/core/Typography";
-import Divider from "@material-ui/core/divider";
+import Divider from "@material-ui/core/Divider";
 import RadioGroup from "@material-ui/core/RadioGroup";
 import Radio from "@material-ui/core/Radio";
 import FormControlLabel from "@material-ui/core/FormControlLabel";
@@ -96,18 +96,23 @@ function FilterBar({ filter, setFilter }) {
   if (loading) return "loading ....";
   return (
     <Grid item xs={12} sm={4} md={3}>
-      <Paper variant="outlined" elevation={10}>
+      <Paper variant="outlined" elevation={0} style={{ padding: ".75rem .5rem" }}>
         <List
           aria-labelledby="filter-bar"
           component="nav"
           subheader={
             <Typography
-              style={{ textAlign: "center" }}
-              color="secondary"
+              style={{
+                textAlign: "left",
+                padding: ".25rem 1rem .5rem",
+                fontWeight: 700,
+                letterSpacing: "-0.01em",
+              }}
+              color="primary"
               component="div"
-              variant="h4"
+              variant="h6"
             >
-              Filter
+              Filters
             </Typography>
           }
         >

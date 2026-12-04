@@ -16,7 +16,7 @@ import BlogModel, { Blogs } from "../../models/Blog.model";
 import CommentModel, { Comment } from "../../models/comment.model";
 import { hash, verify } from "argon2";
 import ContextType from "../../interfaces/ContextType";
-import { addFile, imagePaths, deleteFile } from "../../lib/files";
+import { addFile, imagePaths, deleteFile, imageUrl } from "../../lib/files";
 import { Types } from "mongoose";
 import { FileUpload, GraphQLUpload } from "graphql-upload";
 
@@ -131,7 +131,7 @@ class userMutations {
   @Mutation(() => Blogs)
   async createBlog(@Ctx() ctx: ContextType, @Arg("Inputs") inputs: createBlog) {
     const { Image, body, title } = inputs;
-    const imageUrl = await addFile(imagePaths.BLOGS, await Image);
+    const imageKey = await addFile(imagePaths.BLOGS, await Image);
 
     try {
       const { _id: user } = ctx.payload;
@@ -141,7 +141,7 @@ class userMutations {
         title,
         body,
         user,
-        imageUrl,
+        imageUrl: imageKey,
         close: false,
       };
       await BlogModel.insertMany(newBlogData);
@@ -150,12 +150,14 @@ class userMutations {
       );
       return res;
     } catch (e: any) {
-      deleteFile(imageUrl);
+      await deleteFile(imageKey);
       throw new Error(e);
     }
   }
   @Authorized()
-  @Mutation((type) => String)
+  @Mutation((type) => String, {
+    description: "Replaces the profile image; returns the URL of the new image",
+  })
   async ChangeProfile(
     @Ctx() ctx: ContextType,
     @Arg("Image", () => GraphQLUpload) Image: FileUpload
@@ -167,16 +169,16 @@ class userMutations {
         _id: 1,
         profileImage: 1,
       });
-
       if (!res) throw new UserInputError("there is no user");
-      if (res.profileImage) {
-        deleteFile(res.profileImage);
-      }
 
+      // upload the new image first so a failed upload never leaves the user without a picture
       const profileImage = await addFile(imagePaths.PROFILE, await Image);
-
       await UserModel.findByIdAndUpdate(Types.ObjectId(_id), { profileImage });
-      return profileImage;
+
+      if (res.profileImage && res.profileImage !== profileImage) {
+        await deleteFile(res.profileImage);
+      }
+      return imageUrl(profileImage);
     } catch (e: any) {
       throw new Error(e.message);
     }
@@ -216,10 +218,10 @@ class userMutations {
       const { _id } = ctx.payload;
       const res = await BlogModel.findById(Types.ObjectId(blogID));
       if (!res) throw new UserInputError("blog deosn't exist ");
-      if (res.user !== _id)
+      if (String(res.user) !== String(_id))
         throw new UserInputError("you not allowed to delete this plog");
-      deleteFile(res.imageUrl);
       await BlogModel.findByIdAndDelete(Types.ObjectId(blogID));
+      await deleteFile(res.imageUrl);
       return true;
     } catch (e: any) {
       throw new Error(e.message);

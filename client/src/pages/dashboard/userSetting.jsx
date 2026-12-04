@@ -13,7 +13,8 @@ import { Typography } from "@material-ui/core";
 const useStyles = makeStyles((theme) => ({
   root: {
     width: "100%",
-    padding: "1em",
+    padding: "2rem 1.5rem",
+    border: `1px solid ${theme.palette.divider}`,
   },
   avatar_field: {
     display: "flex",
@@ -21,9 +22,10 @@ const useStyles = makeStyles((theme) => ({
     flexDirection: "column",
   },
   avatar: {
-    width: theme.spacing(32),
-    height: theme.spacing(32),
+    width: theme.spacing(24),
+    height: theme.spacing(24),
     margin: "auto",
+    border: "5px solid #e0e7ff",
   },
   infoField: {
     display: "flex",
@@ -34,6 +36,7 @@ const useStyles = makeStyles((theme) => ({
 
 function UserSetting() {
   const {
+    _id,
     profileImage,
     firstName,
     lastName,
@@ -46,14 +49,14 @@ function UserSetting() {
   const [changeProfileImageMutation, { loading }] = useMutation(
     CHANGE_PROFILE,
     {
-      update(cache, data) {
+      update(cache, { data }) {
+        // ChangeProfile returns the URL of the new image (bucket URL, or /images/... for legacy files)
+        const newUrl = data?.ChangeProfile;
+        if (!newUrl) return;
+        userInfo({ ...userInfo(), profileImage: newUrl });
         cache.modify({
-          fields: {
-            getMyInfo: (_, exisingInfo) => {
-              exisingInfo.profileImage = data.ChangeProfile;
-              return profileImage;
-            },
-          },
+          id: cache.identify({ __typename: "User", _id }),
+          fields: { profileImage: () => newUrl },
         });
         alert("update profile successfuly !!");
       },
@@ -70,11 +73,11 @@ function UserSetting() {
     });
   }
   return (
-    <Paper className={classes.root} variant="outlined">
+    <Paper className={classes.root} elevation={0}>
       <Grid container justifyContent="center">
         <Grid className={classes.avatar_field} item xs={10} sm={4}>
           <Avatar
-            src={profileImage && `/images/${profileImage}`}
+            src={profileImage || undefined}
             className={classes.avatar}
           ></Avatar>
           <br />
