@@ -67,7 +67,7 @@ class JobsNeeded {
 }
 
 @ObjectType()
-class Request extends TimeStamps {
+export class Request extends TimeStamps {
   @Field((type) => ID)
   _id!: string;
 
@@ -125,6 +125,7 @@ export class PostApplicationRequest extends TimeStamps {
   @Field((type) => [JobsNeeded])
   jobsNeeded?: JobsNeeded[];
 
+  // only the post's owner can read this - see PostRequestsResolver (resolvers/privacy.ts)
   @Prop({ type: () => Request })
   @Field((type) => [Request])
   requests?: Request[];
