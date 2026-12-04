@@ -44,8 +44,36 @@ Other root scripts:
 | `yarn dev:server` / `yarn dev:client` | run a single workspace                          |
 | `yarn build`      | compiles the API to `server/dist` and builds the client to `client/dist` |
 | `yarn start`      | starts the compiled API in production mode                          |
+| `yarn test`       | runs the API test suite (`server/test`, see below)                  |
 | `yarn clean`      | removes `node_modules`, `server/dist`, `client/dist`                |
 | `yarn workspace @careerconnect/server add <pkg>` | add a dependency to one workspace    |
+
+### Tests (API)
+
+`yarn test` runs `server/test/*.test.ts` with Node's built-in test runner (through `ts-node`). The tests
+execute GraphQL operations against the real schema (resolvers + auth checker) and a real MongoDB:
+
+- by default an in-memory `mongod` is started with `mongodb-memory-server` (MongoDB 5.0.19, same as
+  docker-compose; the binary is downloaded once on first run, override with `MONGOMS_VERSION`);
+- or set `MONGO_TEST_URI` to use a running server instead, e.g.
+  `MONGO_TEST_URI=mongodb://127.0.0.1:27017 yarn test` - each test file creates its own throw-away
+  database and drops it at the end.
+
+### Job applications - access rules
+
+Applications ("requests") live inside their post document (`Post.requests`). The API enforces:
+
+- **Applying** (`sendRequest`, job seekers only): the message must not be empty/whitespace (it is stored
+  trimmed), the post must be open (`close: false`), and a job seeker can have only one application per
+  post (withdraw it with `deleteRequest` to apply again). The write is a single conditional update, so
+  concurrent submissions cannot create duplicates.
+- **Reading** (`Post.requests`): only the post's owner gets the applications; for everyone else
+  (anonymous visitors, other employers, job seekers - including the applicant) the list is empty.
+- **Users' private fields** (field resolvers in `server/src/resolvers/privacy.ts`, applied to every query
+  and populated reference): `ipAdrresses` is returned to the user themself only; a job seeker's `email`,
+  `phone` and `adress` are returned to the user themself and to employers who own a post they applied
+  to, and are `null` for everyone else. Employers' `email`/`phone`/`adress` remain public (the post page
+  shows the employer's email as the job contact).
 
 ### UI components (client)
 

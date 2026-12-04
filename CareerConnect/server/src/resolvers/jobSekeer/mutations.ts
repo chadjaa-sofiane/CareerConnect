@@ -7,10 +7,22 @@ import {
   ObjectType,
   Resolver,
 } from "type-graphql";
+import { UserInputError } from "apollo-server-errors";
 import ContextType from "../../interfaces/ContextType";
 import { deleteRequestInput, RequestInput, UpdateRequestInput } from "./inputs";
 import Post from "../../models/postAppReq.model";
 import { Types } from "mongoose";
+
+/** application message, trimmed; whitespace-only messages are rejected */
+const requireBody = (body: string) => {
+  const trimmed = (body ?? "").trim();
+  if (!trimmed) {
+    throw new UserInputError("the application message cannot be empty", {
+      errors: { body: "the application message cannot be empty" },
+    });
+  }
+  return trimmed;
+};
 
 // function to help our to check if the post and request exist
 const findPostAndRequest = async (postId: string, requestId?: string) => {
@@ -43,34 +55,33 @@ class JobSekeerMutations {
     @Arg("inputs") { PostId, body }: RequestInput,
     @Ctx() { payload: { _id } }: ContextType
   ) {
-    try {
-      const res = await findPostAndRequest(PostId);
-      if (!res) {
-        throw new Error("post or request not found");
-      }
-      await Post.findByIdAndUpdate(
-        Types.ObjectId(PostId),
-        {
-          $push: {
-            requests: {
-              body,
-              jobSekeer: _id,
-            },
-          },
-        },
-        (error) => {
-          if (error) {
-            throw new Error(error.massage);
-          }
-        }
-      );
+    const message = requireBody(body);
+    if (!Types.ObjectId.isValid(PostId)) throw new UserInputError("post not found");
+
+    // One atomic, conditional write: the post must be open and must not already hold an
+    // application from this job seeker (so concurrent double-clicks cannot add duplicates).
+    const { nModified } = await Post.updateOne(
+      {
+        _id: PostId,
+        close: { $ne: true },
+        "requests.jobSekeer": { $ne: _id },
+      },
+      { $push: { requests: { body: message, jobSekeer: _id } } }
+    );
+    if (nModified === 1) {
       return {
         success: true,
         message: "you have add new request successfuly",
       };
-    } catch (e: any) {
-      throw new Error(e.message);
     }
+
+    // nothing was written - tell the caller why
+    const post = await Post.findById(Types.ObjectId(PostId), { close: 1 });
+    if (!post) throw new UserInputError("post not found");
+    if (post.close) {
+      throw new UserInputError("this post is closed and no longer accepts applications");
+    }
+    throw new UserInputError("you have already applied to this post");
   }
   @Authorized("jobSekeer")
   @Mutation(() => Successfuly)
@@ -78,6 +89,7 @@ class JobSekeerMutations {
     @Arg("inputs") { PostId, requestId, body }: UpdateRequestInput,
     @Ctx() { payload: { _id } }: ContextType
   ) {
+    const message = requireBody(body);
     try {
       const res = await findPostAndRequest(PostId, requestId);
       if (!res) {
@@ -89,16 +101,11 @@ class JobSekeerMutations {
         },
         {
           $set: {
-            "requests.$[elem].body": body,
+            "requests.$[elem].body": message,
           },
         },
         {
           arrayFilters: [{ "elem.jobSekeer": _id, "elem._id": requestId }],
-        },
-        (error) => {
-          if (error) {
-            throw new Error(error.message);
-          }
         }
       );
       return {
@@ -126,19 +133,13 @@ class JobSekeerMutations {
         throw new Error("you dont hava Access to delete this !!! ");
       }
       if (res.employer == _id) {
-        await Post.findByIdAndUpdate(
-          Types.ObjectId(PostId),
-          {
-            $pull: {
-              requests: {
-                _id: requestId,
-              },
+        await Post.findByIdAndUpdate(Types.ObjectId(PostId), {
+          $pull: {
+            requests: {
+              _id: requestId,
             },
           },
-          (error) => {
-            if (error) throw new Error(error.message);
-          }
-        );
+        });
       }
       if (userType == "jobSekeer") {
         const res = await Post.findOne(
@@ -149,20 +150,14 @@ class JobSekeerMutations {
           { _id: 1 }
         );
         if (!res) throw new Error("you are not have an request");
-        await Post.findByIdAndUpdate(
-          Types.ObjectId(PostId),
-          {
-            $pull: {
-              requests: {
-                _id: requestId,
-                jobSekeer: _id,
-              },
+        await Post.findByIdAndUpdate(Types.ObjectId(PostId), {
+          $pull: {
+            requests: {
+              _id: requestId,
+              jobSekeer: _id,
             },
           },
-          (error) => {
-            if (error) throw new Error(error.message);
-          }
-        );
+        });
       }
       return {
         success: true,

@@ -18,6 +18,7 @@
     "dev:client": "yarn workspace @careerconnect/client dev",
     "build": "yarn workspace @careerconnect/server build && yarn workspace @careerconnect/client build",
     "start": "yarn workspace @careerconnect/server start",
+    "test": "yarn workspace @careerconnect/server test",
     "clean": "rimraf node_modules client/node_modules server/node_modules server/dist client/dist",
     "docker:up": "docker compose up --build -d",
     "docker:down": "docker compose down",

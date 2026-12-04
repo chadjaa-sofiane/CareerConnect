@@ -8,7 +8,7 @@ import JobSekeerInformation from "./jobSekeer.model";
 registerEnumType(UserType, { name: "UserType" });
 
 @ObjectType()
-class Phone {
+export class Phone {
   @prop({ unique: true })
   @Field()
   number!: string;
@@ -69,20 +69,22 @@ export class User extends TimeStamps {
   @prop({ default: false })
   IsActive!: boolean;
 
+  // email / phone / adress / ipAdrresses are private: null unless the viewer may see them
+  // (see UserPrivacyResolver in resolvers/privacy.ts)
   @prop({ required: true, unique: true })
-  @Field((type) => Phone)
+  @Field((type) => Phone, { nullable: true })
   phone!: Phone;
 
   @prop({ required: true, unique: true })
-  @Field()
+  @Field({ nullable: true })
   email!: string;
 
   @prop()
-  @Field()
+  @Field({ nullable: true })
   adress?: string;
 
   @prop({ default: "0.0.0.0/32", type: () => String })
-  @Field((type) => [String])
+  @Field((type) => [String], { nullable: true })
   ipAdrresses!: string[];
 
   @prop({ required: true })

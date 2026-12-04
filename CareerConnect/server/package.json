@@ -8,7 +8,8 @@
     "dev": "ts-node-dev --respawn ./src/index.ts",
     "build": "rimraf dist && tsc -p tsconfig.json",
     "start": "NODE_ENV=production node ./dist/index.js",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "NODE_ENV=test node --require ts-node/register --test test/*.test.ts"
   },
   "devDependencies": {
     "@types/cors": "^2.8.10",
@@ -16,10 +17,11 @@
     "@types/jsonwebtoken": "^8.5.1",
     "@types/mongoose": "^5.11.97",
     "@types/mongoose-unique-validator": "^1.0.4",
-    "@types/node": "^15.6.1",
+    "@types/node": "^20.11.0",
+    "mongodb-memory-server-core": "^9.5.0",
     "nodemon": "^2.0.7",
     "rimraf": "^5.0.5",
-    "ts-node": "^10.0.0",
+    "ts-node": "^10.9.2",
     "ts-node-dev": "^2.0.0"
   },
   "dependencies": {
