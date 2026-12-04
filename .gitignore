@@ -36,3 +36,12 @@ pnpm-debug.log*
 # OS files
 .DS_Store
 Thumbs.db
+
+# Windows download markers
+*:Zone.Identifier
+
+# Credentials and keys
+*.pem
+*.key
+*.p12
+*.pfx
